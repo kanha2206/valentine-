@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perry's Gift 💖</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+  color: #fff;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Pages */
+.page {
+  display: none;
+  min-height: 100vh;
+  padding: 30px 20px;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.active {
+  display: flex;
+  animation: fadeUp 0.8s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Buttons */
+button {
+  padding: 14px 28px;
+  border: none;
+  border-radius: 30px;
+  font-size: 17px;
+  margin: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:active { transform: scale(0.95); }
+
+.yes { background: #ff6f91; color: #fff; }
+.no  { background: #6c757d; color: #fff; }
+
+/* Gift */
+.gift {
+  font-size: 90px;
+  animation: float 1.5s infinite;
+}
+
+@keyframes float {
+  50% { transform: translateY(-15px); }
+}
+
+/* Name glow */
+#name {
+  color: #ffd1dc;
+  animation: glow 2s infinite;
+}
+
+@keyframes glow {
+  50% { text-shadow: 0 0 12px white; }
+}
+
+/* Lyrics box */
+.box {
+  background: rgba(255,255,255,0.9);
+  color: #333;
+  padding: 20px;
+  border-radius: 18px;
+  max-width: 400px;
+  width: 100%;
+}
+
+.lyric {
+  display: none;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.lyric.active { display: block; }
+
+/* Floating hearts */
+.heart {
+  position: absolute;
+  bottom: -20px;
+  font-size: 20px;
+  animation: rise 6s linear infinite;
+}
+
+@keyframes rise {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-120vh); opacity: 0; }
+}
+
+/* Dudu Bubu */
+.dudu {
+  width: 220px;
+  max-width: 90%;
+  animation: cuddle 2s infinite;
+}
+
+@keyframes cuddle {
+  50% { transform: scale(1.05); }
+}
+
+/* Kisses */
+.kiss {
+  position: absolute;
+  font-size: 26px;
+  animation: floatKiss 4s linear infinite;
+}
+
+@keyframes floatKiss {
+  from { bottom: -40px; opacity: 1; }
+  to { bottom: 100vh; opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1: GIFT -->
+<div class="page active" id="p1">
+  <div class="gift">🎁</div>
+  <h1>Perry's Gift</h1>
+  <button onclick="go(2)">Open 💖</button>
+</div>
+
+<!-- PAGE 2: VALENTINE -->
+<div class="page" id="p2">
+  <h1>Will you be my Valentine, <span id="name">Her Name</span>? 💘</h1>
+  <div>
+    <button class="yes" id="yes" onclick="go(3)">YES 💕</button>
+    <button class="no" id="no" onclick="shrinkNo()">NO 😤</button>
+  </div>
+</div>
+
+<!-- PAGE 3: MUSIC -->
+<div class="page" id="p3">
+  <h1>This song is for you 🎶</h1>
+
+  <!-- 🔊 PUT YOUR SONG FILE NAME HERE -->
+  <audio id="song" src="song.mp3"></audio>
+
+  <div class="box">
+    <div class="lyric active">🎵 I found love when I found you</div>
+    <div class="lyric">Every moment feels brand new</div>
+    <div class="lyric">If love had a melody</div>
+    <div class="lyric">You’d be my favorite tune 💖</div>
+  </div>
+
+  <button onclick="startMusic()">Play ▶️</button>
+  <button onclick="go(4)">Next 💞</button>
+</div>
+
+<!-- PAGE 4: FINAL -->
+<div class="page" id="p4">
+  <h1>Hugs & kisses just for you 🤗💋</h1>
+  <img src="https://media.giphy.com/media/l4FGuhL4U2WyjdkaY/giphy.gif" class="dudu">
+  <p style="opacity:0.9;margin-top:20px;">
+    I wish I was there… but until then, this is all my love ❤️
+  </p>
+</div>
+
+<script>
+let size = 1;
+const song = document.getElementById("song");
+const lyrics = document.querySelectorAll(".lyric");
+
+/* Page switch + vibration */
+function go(n) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("p"+n).classList.add("active");
+
+  // vibrate on YES
+  if (n === 3 && navigator.vibrate) {
+    navigator.vibrate([200, 100, 200]);
+  }
+}
+
+/* NO button shrinking */
+function shrinkNo() {
+  const no = document.getElementById("no");
+  const yes = document.getElementById("yes");
+  size -= 0.15;
+  no.style.transform = `scale(${size})`;
+  yes.style.transform = `scale(${1 + (1-size)})`;
+  if (size <= 0.2) no.style.display = "none";
+}
+
+/* Play music + mood change */
+function startMusic() {
+  song.play();
+  document.body.style.background =
+    "linear-gradient(135deg, #667eea, #764ba2)";
+}
+
+/* 🎶 Lyrics sync (EDIT TIMES) */
+const lyricTimings = [0, 6, 12, 18];
+
+song.addEventListener("timeupdate", () => {
+  lyricTimings.forEach((time, index) => {
+    if (song.currentTime >= time) {
+      lyrics.forEach(l => l.classList.remove("active"));
+      lyrics[index].classList.add("active");
+    }
+  });
+});
+
+/* Floating hearts */
+setInterval(() => {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.innerText = "💖";
+  h.style.left = Math.random() * 100 + "vw";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+}, 500);
+
+/* Kisses on final page */
+setInterval(() => {
+  if (document.getElementById("p4").classList.contains("active")) {
+    const k = document.createElement("div");
+    k.className = "kiss";
+    k.innerText = "💋";
+    k.style.left = Math.random() * 100 + "vw";
+    document.body.appendChild(k);
+    setTimeout(()=>k.remove(),4000);
+  }
+}, 400);
+</script>
+
+</body>
+</html>
